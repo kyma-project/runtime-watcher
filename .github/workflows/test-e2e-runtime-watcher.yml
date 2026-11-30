@@ -152,30 +152,23 @@ jobs:
       # The k3d registry is created on the KCP cluster only. Make it reachable
       # from the SKR cluster so the SKR webhook pod can pull the image: attach
       # the registry container to the SKR network and register it as an insecure
-      # (http) mirror in the SKR node's containerd, then restart k3s to reload.
-      # Remove together with the local build once the external build is fixed.
+      # (http) host via a containerd hosts.toml, which containerd hot-reloads.
+      # NOTE: do NOT restart the k3s node here - a restart regenerates CoreDNS
+      # NodeHosts and drops host.k3d.internal / skr.cluster.local, breaking the
+      # watcher's callback to KCP. Remove together with the local build once the
+      # external build is fixed.
       - name: Make k3d registry reachable from SKR
         run: |
           # Idempotent: the step may re-run; ignore an already-connected network.
           docker network connect k3d-skr k3d-kcp-registry.localhost 2>/dev/null || true
+          reg='k3d-kcp-registry.localhost:5000'
+          dir="/var/lib/rancher/k3s/agent/etc/containerd/certs.d/${reg}"
+          docker exec k3d-skr-server-0 mkdir -p "$dir"
           printf '%s\n' \
-            'mirrors:' \
-            '  k3d-kcp-registry.localhost:5000:' \
-            '    endpoint:' \
-            '    - http://k3d-kcp-registry.localhost:5000' \
-            '  k3d-kcp-registry.localhost:5111:' \
-            '    endpoint:' \
-            '    - http://k3d-kcp-registry.localhost:5000' \
-            | docker exec -i k3d-skr-server-0 sh -c 'cat > /etc/rancher/k3s/registries.yaml'
-          docker restart k3d-skr-server-0
-          kubectl --context k3d-skr wait node --all --for condition=Ready --timeout=120s
-          # After the restart the node briefly keeps the unschedulable taint;
-          # wait for it to clear so KLM can place the webhook pod immediately.
-          for i in $(seq 1 30); do
-            kubectl --context k3d-skr get nodes -o jsonpath='{.items[*].spec.taints[*].key}' \
-              | grep -q 'node.kubernetes.io/unschedulable' || break
-            sleep 2
-          done
+            "server = \"http://${reg}\"" \
+            "[host.\"http://${reg}\"]" \
+            '  capabilities = ["pull", "resolve"]' \
+            | docker exec -i k3d-skr-server-0 sh -c "cat > \"${dir}/hosts.toml\""
 
       - name: Patch lifecycle-manager
         uses: ./.github/actions/patch-lifecycle-manager
