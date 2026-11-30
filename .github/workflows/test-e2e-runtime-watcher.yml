@@ -156,7 +156,8 @@ jobs:
       # Remove together with the local build once the external build is fixed.
       - name: Make k3d registry reachable from SKR
         run: |
-          docker network connect k3d-skr k3d-kcp-registry.localhost
+          # Idempotent: the step may re-run; ignore an already-connected network.
+          docker network connect k3d-skr k3d-kcp-registry.localhost 2>/dev/null || true
           printf '%s\n' \
             'mirrors:' \
             '  k3d-kcp-registry.localhost:5000:' \
@@ -168,6 +169,13 @@ jobs:
             | docker exec -i k3d-skr-server-0 sh -c 'cat > /etc/rancher/k3s/registries.yaml'
           docker restart k3d-skr-server-0
           kubectl --context k3d-skr wait node --all --for condition=Ready --timeout=120s
+          # After the restart the node briefly keeps the unschedulable taint;
+          # wait for it to clear so KLM can place the webhook pod immediately.
+          for i in $(seq 1 30); do
+            kubectl --context k3d-skr get nodes -o jsonpath='{.items[*].spec.taints[*].key}' \
+              | grep -q 'node.kubernetes.io/unschedulable' || break
+            sleep 2
+          done
 
       - name: Patch lifecycle-manager
         uses: ./.github/actions/patch-lifecycle-manager
