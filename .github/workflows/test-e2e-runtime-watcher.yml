@@ -69,9 +69,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Wait for the Docker image
-        timeout-minutes: 40
+        timeout-minutes: 15
         env:
-          ITERATIONS: 80
+          ITERATIONS: 30
           SLEEP_SECONDS: 30
         run: ./.github/scripts/release/wait_for_image.sh ${{ needs.get-image-repo.outputs.image_repo }}/runtime-watcher:${{ needs.get-custom-tags.outputs.tags }} ${{ env.ITERATIONS }} ${{ env.SLEEP_SECONDS}}
   e2e-integration:
