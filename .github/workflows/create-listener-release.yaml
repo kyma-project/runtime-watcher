@@ -27,8 +27,10 @@ jobs:
         id: configuration
       - name: Validate & normalize version
         id: normalize
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
         run: |
-          raw="${{ github.event.inputs.version }}"
+          raw="${RAW_VERSION}"
           # strip leading "v" if present
           ver="${raw#v}"
           if [[ ! "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -41,13 +43,13 @@ jobs:
           echo "Normalized to tag: ${tag}"
 
       - name: Ensure tag does not already exist
-        run: |
-          if git ls-remote --tags origin "refs/tags/${{ env.TAG }}" | grep -q "${{ env.TAG }}"; then
-            echo "Tag ${{ env.TAG }} already exists in origin"
-            exit 1
-          fi
         env:
           TAG: ${{ env.TAG }}
+        run: |
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
+            echo "Tag ${TAG} already exists in origin"
+            exit 1
+          fi
 
       - name: "Run tests / build for listener"
         working-directory: ./listener
@@ -65,4 +67,7 @@ jobs:
           git push origin "${TAG}"
 
       - name: Output release info
-        run: echo "Released module tag=${{ env.TAG }} version=${{ env.VERSION }}"
+        env:
+          TAG: ${{ env.TAG }}
+          VERSION: ${{ env.VERSION }}
+        run: echo "Released module tag=${TAG} version=${VERSION}"
