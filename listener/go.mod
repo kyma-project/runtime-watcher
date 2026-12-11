@@ -1,6 +1,6 @@
 module github.com/kyma-project/runtime-watcher/listener
 
-go 1.27.4
+go 1.27.5
 
 retract v1.1.18 // reason: not a valid release
 

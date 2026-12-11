@@ -1,6 +1,6 @@
 module github.com/kyma-project/runtime-watcher/tests
 
-go 1.27.4
+go 1.27.5
 
 replace (
 	github.com/kyma-project/runtime-watcher/listener => ../../listener
