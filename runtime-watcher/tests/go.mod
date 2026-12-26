@@ -14,8 +14,8 @@ require (
 	github.com/kyma-project/lifecycle-manager/api v1.0.0
 	github.com/kyma-project/runtime-watcher/listener v1.4.4
 	github.com/kyma-project/runtime-watcher/skr v0.0.0-00010101000000-000000000000
-	github.com/onsi/ginkgo/v2 v2.39.1
-	github.com/onsi/gomega v1.47.1
+	github.com/onsi/ginkgo/v2 v2.40.1
+	github.com/onsi/gomega v1.47.3
 	go.uber.org/zap v1.28.0
 	k8s.io/api v0.38.0
 	k8s.io/apiextensions-apiserver v0.38.0
@@ -41,7 +41,7 @@ require (
 	github.com/go-task/slim-sprig/v3 v3.0.0 // indirect
 	github.com/google/gnostic-models v0.7.1 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261211224611-a146631e369a // indirect
+	github.com/google/pprof v0.0.0-20261213200306-ca7c90aa472b // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/pandatix/go-abnf v0.5.5 // indirect
 	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
